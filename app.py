@@ -115,18 +115,65 @@ def add_expense():
 
     return render_template("add_expense.html")
 
-@app.route("/edit")
-def edit_expense():
+@app.route("/edit/<int:expense_id>", methods=["GET", "POST"])
+def edit_expense(expense_id):
     if "user_id" not in session:
         flash("Please log in first.")
         return redirect(url_for("login"))
-    return render_template("edit_expense.html")
+
+    conn = get_db()
+    expense = conn.execute(
+        "SELECT * FROM expenses WHERE id = ? AND user_id = ?",
+        (expense_id, session["user_id"]),
+    ).fetchone()
+
+    if expense is None:
+        conn.close()
+        flash("Expense not found.")
+        return redirect(url_for("expenses"))
+
+    if request.method == "POST":
+        title = request.form["title"]
+        amount = request.form["amount"]
+        category = request.form["category"]
+        date = request.form["date"]
+        note = request.form["note"]
+
+        conn.execute(
+            "UPDATE expenses SET title = ?, amount = ?, category = ?, date = ?, note = ? WHERE id = ? AND user_id = ?",
+            (title, amount, category, date, note, expense_id, session["user_id"]),
+        )
+        conn.commit()
+        conn.close()
+
+        flash("Expense updated.")
+        return redirect(url_for("expenses"))
+
+    conn.close()
+    return render_template("edit_expense.html", expense=expense)
 
 @app.route("/logout")
 def logout():
     session.clear()
     flash("You have been logged out.")
     return redirect(url_for("login"))
+
+@app.route("/delete/<int:expense_id>", methods=["POST"])
+def delete_expense(expense_id):
+    if "user_id" not in session:
+        flash("Please log in first.")
+        return redirect(url_for("login"))
+
+    conn = get_db()
+    conn.execute(
+        "DELETE FROM expenses WHERE id = ? AND user_id = ?",
+        (expense_id, session["user_id"]),
+    )
+    conn.commit()
+    conn.close()
+
+    flash("Expense deleted.")
+    return redirect(url_for("expenses"))
 
 if __name__ == "__main__":
     app.run(debug=True)
