@@ -1,5 +1,25 @@
 {% extends "base.html" %}
 {% block title %}Register - Expense Tracker{% endblock %}
 {% block content %}
-    
+    <form id="registerForm" method="POST" action="/register">
+  <div class="input-group">
+    <label>Username</label>
+    <input type="text" name="name" placeholder="Choose a username" required>
+  </div>
+  <div class="input-group">
+    <label>Email ID</label>
+    <input type="email" name="email" placeholder="Enter your email" required>
+  </div>
+  <div class="input-group">
+    <label>Create Password</label>
+    <input type="password" name="password" id="regPass" placeholder="Create a password" required>
+  </div>
+  <div class="input-group">
+    <label>Confirm Password</label>
+    <input type="password" name="confirm_password" id="confirmPass" placeholder="Confirm your password" required>
+  </div>
+  <button type="submit" class="submit-btn">Register</button>
+  <p class="switch-text">Already have an account? <a href="#" onclick="switchToLogin()">Login</a></p>
+</form>
+
 {% endblock %}

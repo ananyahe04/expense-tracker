@@ -1,5 +1,23 @@
 {% extends "base.html" %}
 {% block title %}Login - Expense Tracker{% endblock %}
 {% block content %}
+<div class="modal-overlay" id="loginModal">
+    <div class="form-box">
+      <span class="close-btn" onclick="closeModals()">&times;</span>
+      <h2>Welcome Back</h2>
+      <form id="loginForm" method="POST" action="/login"> <!-- CHANGED -->
+        <div class="input-group">
+          <label>Email ID</label> <!-- CHANGED -->
+          <input type="email" name="email" placeholder="Enter your email" required> <!-- CHANGED -->
+        </div>
+        <div class="input-group">
+          <label>Password</label>
+          <input type="password" name="password" placeholder="Enter your password" required> <!-- CHANGED -->
+        </div>
+        <button type="submit" class="submit-btn">Login</button>
+        <p class="switch-text">Don't have an account? <a href="/register">Register</a></p> <!-- CHANGED -->
+      </form>
+    </div>
+  </div>
 
 {% endblock %}
