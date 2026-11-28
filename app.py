@@ -78,7 +78,7 @@ def login():
 def logout():
     session.clear()
     flash("You have been logged out.")
-    return redirect(url_for("login"))
+    return redirect(url_for("home"))
 
 
 @app.route("/dashboard")

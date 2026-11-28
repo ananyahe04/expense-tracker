@@ -1,7 +1,16 @@
 {% extends "base.html" %}
 {% block title %}Dashboard - Expense Tracker{% endblock %}
 {% block content %}
-<h1>Welcome, {{ name }}</h1>
+
+<div class="dashboard-banner">
+  <div class="avatar">{{ name[0]|upper }}</div>
+  <div class="banner-text">
+    <p class="banner-sub">Good to see you again</p>
+    <h1>Welcome, {{ name }}</h1>
+    <p class="banner-note">Here is a quick look at your spending.</p>
+  </div>
+  <a href="/add" class="btn-primary">+ Add Expense</a>
+</div>
  <main class="container">
     <div class="stats-grid">
       <div class="card">
