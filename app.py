@@ -134,7 +134,7 @@ def expenses():
     rows = conn.execute(query, params).fetchall()
     conn.close()
 
-    return render_template("expenses.html", expenses=rows)
+    return render_template("expense.html", expenses=rows)
 
 
 @app.route("/add", methods=["GET", "POST"])
