@@ -73,20 +73,46 @@ def dashboard():
     if "user_id" not in session:
         flash("Please log in first.")
         return redirect(url_for("login"))
-    return render_template("dashboard.html")
+    return render_template("dashboard.html", name=session["user_name"])
 
 @app.route("/expenses")
 def expenses():
     if "user_id" not in session:
         flash("Please log in first.")
         return redirect(url_for("login"))
-    return render_template("expenses.html")
+    conn = get_db()
+    rows = conn.execute(
+        "SELECT * FROM expenses WHERE user_id = ? ORDER BY date DESC",
+        (session["user_id"],),
+    ).fetchall()
+    conn.close()
+    return render_template("expenses.html", expenses=rows)
 
-@app.route("/add")
+
+@app.route("/add", methods=["GET", "POST"])
 def add_expense():
     if "user_id" not in session:
         flash("Please log in first.")
         return redirect(url_for("login"))
+
+    if request.method == "POST":
+        title = request.form["title"]
+        amount = request.form["amount"]
+        category = request.form["category"]
+        date = request.form["date"]
+        note = request.form["note"]
+
+        conn = get_db()
+        conn.execute(
+            "INSERT INTO expenses (user_id, title, amount, category, date, note) VALUES (?, ?, ?, ?, ?, ?)",
+            (session["user_id"], title, amount, category, date, note),
+        )
+        conn.commit()
+        conn.close()
+
+        flash("Expense added.")
+        return redirect(url_for("expenses"))
+
     return render_template("add_expense.html")
 
 @app.route("/edit")
