@@ -7,9 +7,36 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
-     <!-- Navbar will go here -->
-     <main>
-        {% block content %} {%endblock%}
-     </main>
+  <nav class="navbar">
+    <a href="/" class="logo">Expense<span>Flow</span></a> <!-- CHANGED -->
+    <ul class="nav-links">
+      <li><a href="/">Home</a></li> <!-- CHANGED -->
+      {% if session.get('user_id') %} <!-- ADDED: logged-in menu -->
+        <li><a href="/dashboard">Dashboard</a></li>
+        <li><a href="/expenses">Expenses</a></li>
+        <li><a href="/add">Add Expense</a></li>
+        <li><a href="/logout" class="btn-cta">Logout</a></li>
+      {% else %} <!-- ADDED: logged-out menu -->
+        <li><a href="/about">About</a></li>
+        <li><a href="/login">Login</a></li>
+        <li><a href="/register" class="btn-cta">Register</a></li>
+      {% endif %}
+    </ul>
+  </nav>
+
+  <!-- ADDED: flash messages -->
+  {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      <div class="flash-messages">
+        {% for message in messages %}
+          <p class="flash">{{ message }}</p>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <div class="page-content"> <!-- CHANGED: was <main> -->
+    {% block content %} {% endblock %}
+  </div>
 </body>
 </html>
