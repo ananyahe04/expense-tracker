@@ -1,19 +1,22 @@
-from flask import Flask , render_template, request, redirect, url_for, flash, session
+from flask import Flask, render_template, request, redirect, url_for, flash, session
 from werkzeug.security import generate_password_hash, check_password_hash
-from database import init_db , get_db
+from database import init_db, get_db
+from datetime import date
 
 app = Flask(__name__)
 app.secret_key = "x7Kq9vT2mLp4Wz8RbN3cYe6HdJf1UaS5"
-init_db
+init_db()
 
 
 @app.route("/")
 def home():
     return render_template("home.html")
 
+
 @app.route("/about")
 def about():
     return render_template("about.html")
+
 
 @app.route("/register", methods=["GET", "POST"])
 def register():
@@ -44,7 +47,9 @@ def register():
 
         flash("Registration successful. Please log in.")
         return redirect(url_for("login"))
+
     return render_template("register.html")
+
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
@@ -68,24 +73,67 @@ def login():
 
     return render_template("login.html")
 
+
+@app.route("/logout")
+def logout():
+    session.clear()
+    flash("You have been logged out.")
+    return redirect(url_for("login"))
+
+
 @app.route("/dashboard")
 def dashboard():
     if "user_id" not in session:
         flash("Please log in first.")
         return redirect(url_for("login"))
-    return render_template("dashboard.html", name=session["user_name"])
+
+    conn = get_db()
+    rows = conn.execute(
+        "SELECT * FROM expenses WHERE user_id = ? ORDER BY date DESC LIMIT 5",
+        (session["user_id"],),
+    ).fetchall()
+    totals = conn.execute(
+        "SELECT SUM(amount) AS total, COUNT(*) AS count FROM expenses WHERE user_id = ?",
+        (session["user_id"],),
+    ).fetchone()
+    conn.close()
+
+    return render_template(
+        "dashboard.html",
+        name=session["user_name"],
+        expenses=rows,
+        total_spent=totals["total"],
+        total_entries=totals["count"],
+        today_date=date.today().isoformat(),
+    )
+
 
 @app.route("/expenses")
 def expenses():
     if "user_id" not in session:
         flash("Please log in first.")
         return redirect(url_for("login"))
+
+    q = request.args.get("q", "").strip()
+    category = request.args.get("category", "")
+
+    query = "SELECT * FROM expenses WHERE user_id = ?"
+    params = [session["user_id"]]
+
+    if q:
+        query += " AND title LIKE ?"
+        params.append("%" + q + "%")
+
+    if category:
+        query += " AND category = ?"
+        params.append(category)
+
+    query += " ORDER BY date DESC"
+
     conn = get_db()
-    rows = conn.execute(
-        "SELECT * FROM expenses WHERE user_id = ? ORDER BY date DESC",
-        (session["user_id"],),
-    ).fetchall()
+    rows = conn.execute(query, params).fetchall()
     conn.close()
+
     return render_template("expenses.html", expenses=rows)
 
 
@@ -99,13 +147,13 @@ def add_expense():
         title = request.form["title"]
         amount = request.form["amount"]
         category = request.form["category"]
-        date = request.form["date"]
+        expense_date = request.form["date"]
         note = request.form["note"]
 
         conn = get_db()
         conn.execute(
             "INSERT INTO expenses (user_id, title, amount, category, date, note) VALUES (?, ?, ?, ?, ?, ?)",
-            (session["user_id"], title, amount, category, date, note),
+            (session["user_id"], title, amount, category, expense_date, note),
         )
         conn.commit()
         conn.close()
@@ -113,7 +161,8 @@ def add_expense():
         flash("Expense added.")
         return redirect(url_for("expenses"))
 
-    return render_template("add_expense.html")
+    return render_template("add_expense.html", today_date=date.today().isoformat())
+
 
 @app.route("/edit/<int:expense_id>", methods=["GET", "POST"])
 def edit_expense(expense_id):
@@ -136,12 +185,12 @@ def edit_expense(expense_id):
         title = request.form["title"]
         amount = request.form["amount"]
         category = request.form["category"]
-        date = request.form["date"]
+        expense_date = request.form["date"]
         note = request.form["note"]
 
         conn.execute(
             "UPDATE expenses SET title = ?, amount = ?, category = ?, date = ?, note = ? WHERE id = ? AND user_id = ?",
-            (title, amount, category, date, note, expense_id, session["user_id"]),
+            (title, amount, category, expense_date, note, expense_id, session["user_id"]),
         )
         conn.commit()
         conn.close()
@@ -152,11 +201,6 @@ def edit_expense(expense_id):
     conn.close()
     return render_template("edit_expense.html", expense=expense)
 
-@app.route("/logout")
-def logout():
-    session.clear()
-    flash("You have been logged out.")
-    return redirect(url_for("login"))
 
 @app.route("/delete/<int:expense_id>", methods=["POST"])
 def delete_expense(expense_id):
@@ -175,7 +219,6 @@ def delete_expense(expense_id):
     flash("Expense deleted.")
     return redirect(url_for("expenses"))
 
+
 if __name__ == "__main__":
     app.run(debug=True)
-
-
