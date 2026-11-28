@@ -1,4 +1,4 @@
-from flask import Flask , render_template, request, redirect, url_for, flash
+from flask import Flask , render_template, request, redirect, url_for, flash, session
 from werkzeug.security import generate_password_hash, check_password_hash
 from database import init_db , get_db
 
@@ -46,27 +46,63 @@ def register():
         return redirect(url_for("login"))
     return render_template("register.html")
 
-@app.route("/login")
+@app.route("/login", methods=["GET", "POST"])
 def login():
+    if request.method == "POST":
+        email = request.form["email"]
+        password = request.form["password"]
+
+        conn = get_db()
+        user = conn.execute(
+            "SELECT * FROM users WHERE email = ?", (email,)
+        ).fetchone()
+        conn.close()
+
+        if user is None or not check_password_hash(user["password_hash"], password):
+            flash("Invalid email or password.")
+            return redirect(url_for("login"))
+
+        session["user_id"] = user["id"]
+        session["user_name"] = user["name"]
+        return redirect(url_for("dashboard"))
 
     return render_template("login.html")
 
 @app.route("/dashboard")
 def dashboard():
+    if "user_id" not in session:
+        flash("Please log in first.")
+        return redirect(url_for("login"))
     return render_template("dashboard.html")
 
 @app.route("/expenses")
 def expenses():
+    if "user_id" not in session:
+        flash("Please log in first.")
+        return redirect(url_for("login"))
     return render_template("expenses.html")
 
 @app.route("/add")
 def add_expense():
+    if "user_id" not in session:
+        flash("Please log in first.")
+        return redirect(url_for("login"))
     return render_template("add_expense.html")
 
 @app.route("/edit")
 def edit_expense():
+    if "user_id" not in session:
+        flash("Please log in first.")
+        return redirect(url_for("login"))
     return render_template("edit_expense.html")
+
+@app.route("/logout")
+def logout():
+    session.clear()
+    flash("You have been logged out.")
+    return redirect(url_for("login"))
 
 if __name__ == "__main__":
     app.run(debug=True)
+
 
