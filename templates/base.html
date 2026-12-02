@@ -1,43 +1,36 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %} Expense Tracker {% endblock %}</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}WalletWise – Expense Tracker{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/combined.css') }}">
 </head>
-<body>
-  <nav class="navbar">
-    <a href="/" class="logo"><span class="coin">₹</span>Wallet<span>Wise</span></a>
-    <ul class="nav-links">
-      <li><a href="/">Home</a></li> <!-- CHANGED -->
-      {% if session.get('user_id') %} <!-- ADDED: logged-in menu -->
-        <li><a href="/dashboard">Dashboard</a></li>
-        <li><a href="/expenses">Expenses</a></li>
-        <li><a href="/add">Add Expense</a></li>
-        
-        <li><a href="/logout" class="btn-cta">Logout</a></li>
-      {% else %} <!-- ADDED: logged-out menu -->
-        <li><a href="/about">About</a></li>
-        <li><a href="/login">Login</a></li>
-        <li><a href="/register" class="btn-cta">Register</a></li>
+<body class="{% block body_class %}site{% endblock %}">
+{% block body %}
+  <header class="top">
+    <a href="/" class="brand">₹ WalletWise</a>
+    <nav>
+      <a href="/">Home</a>
+      {% if session.get('user_id') %}
+        <a href="/dashboard">Dashboard</a>
+        <a href="/expenses">Expenses</a>
+        <a href="/add">Add Expense</a>
+        <a href="/logout">Logout</a>
+      {% else %}
+        <a href="/about">About</a>
+        <a href="/login">Login</a>
+        <a href="/register">Register</a>
       {% endif %}
-    </ul>
-  </nav>
+    </nav>
+  </header>
 
-  <!-- ADDED: flash messages -->
-  {% with messages = get_flashed_messages() %}
-    {% if messages %}
-      <div class="flash-messages">
-        {% for message in messages %}
-          <p class="flash">{{ message }}</p>
-        {% endfor %}
-      </div>
-    {% endif %}
-  {% endwith %}
+  <main>
+    {% with messages = get_flashed_messages() %}{% for message in messages %}<p class="flash">{{ message }}</p>{% endfor %}{% endwith %}
+    {% block content %}{% endblock %}
+  </main>
 
-  <div class="page-content"> <!-- CHANGED: was <main> -->
-    {% block content %} {% endblock %}
-  </div>
+  <footer>© WalletWise · Track every rupee</footer>
+{% endblock %}
 </body>
 </html>

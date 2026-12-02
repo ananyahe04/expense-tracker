@@ -1,0 +1,37 @@
+{# Shared layout for every logged-in page (sidebar + header). Extends base.html #}
+{% extends "base.html" %}
+{% block body_class %}dash{% endblock %}
+{% block body %}
+<div class="app">
+
+  <aside class="side">
+    <a class="logo" href="{{ url_for('dashboard') }}">WalletWise</a>
+    <p class="group">General</p>
+    <nav>
+      <a href="{{ url_for('home') }}" class="{{ 'on' if request.endpoint == 'home' }}">Home</a>
+      <a href="{{ url_for('dashboard') }}" class="{{ 'on' if request.endpoint == 'dashboard' }}">Dashboard</a>
+      <a href="{{ url_for('expenses') }}" class="{{ 'on' if request.endpoint in ('expenses', 'edit_expense') }}">Expenses</a>
+      <a href="{{ url_for('add_expense') }}" class="{{ 'on' if request.endpoint == 'add_expense' }}">Add expense</a>
+      <a href="{{ url_for('categories') }}" class="{{ 'on' if request.endpoint == 'categories' }}">Categories</a>
+    </nav>
+    <form method="post" action="{{ url_for('logout') }}">
+      <button class="logout" type="submit">Log out</button>
+    </form>
+  </aside>
+
+  <main class="main">
+    <header class="top">
+      <div>
+        <h1>{% block heading %}{% endblock %}</h1>
+        <p>{% block subheading %}{% endblock %}</p>
+      </div>
+      {% block top_extra %}{% endblock %}
+    </header>
+
+    {% with messages = get_flashed_messages() %}{% for message in messages %}<p class="flash">{{ message }}</p>{% endfor %}{% endwith %}
+
+    {% block page %}{% endblock %}
+  </main>
+
+</div>
+{% endblock %}

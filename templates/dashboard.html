@@ -1,26 +1,66 @@
-{% extends "base.html" %}
-{% block title %}Dashboard - Expense Tracker{% endblock %}
-{% block content %}
+{% extends "app_base.html" %}
+{% block title %}Dashboard – WalletWise{% endblock %}
+{% block heading %}Welcome, {{ name }}{% endblock %}
+{% block subheading %}Here is a quick look at your spending.{% endblock %}
+{% block top_extra %}<a class="cta" href="{{ url_for('add_expense') }}">+ Add expense</a>{% endblock %}
 
-<div class="dashboard-banner">
-  <div class="avatar">{{ name[0]|upper }}</div>
-  <div class="banner-text">
-    <p class="banner-sub">Good to see you again</p>
-    <h1>Welcome, {{ name }}</h1>
-    <p class="banner-note">Here is a quick look at your spending.</p>
+{% block page %}
+<section class="stats two">
+  <article class="stat c1">
+    <p class="label">Total spent</p>
+    <p class="value">₹{{ "%.2f"|format(total_spent or 0) }}</p>
+    <p class="sub">across all expenses</p>
+  </article>
+  <article class="stat c2">
+    <p class="label">Total entries</p>
+    <p class="value">{{ total_entries or 0 }}</p>
+    <p class="sub">expenses recorded</p>
+  </article>
+</section>
+
+<section class="panel">
+  <h2>Recent expenses</h2>
+  {% if expenses %}
+  <div class="scroll">
+    <table>
+      <thead>
+        <tr><th>Date</th><th>Title</th><th>Category</th><th class="r">Amount</th></tr>
+      </thead>
+      <tbody>
+        {% for e in expenses %}
+        <tr>
+          <td>{{ e.date }}</td>
+          <td>{{ e.title }}</td>
+          <td>{{ e.category or '-' }}</td>
+          <td class="r">₹{{ "%.2f"|format(e.amount) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
   </div>
-  <a href="/add" class="btn-primary">+ Add Expense</a>
-</div>
- <main class="container">
-    <div class="stats-grid">
-      <div class="card">
-        <div class="card-label">Total Spent</div>
-        <div class="card-value">₹{{ "%.2f"|format(total_spent or 0) }}</div>
-      </div>
-      <div class="card">
-        <div class="card-label">Total Entries</div>
-        <div class="card-value">{{ expenses|length }}</div>
-      </div>
-    </div>
-  </main>
+  {% else %}
+  <p class="none">No expenses yet. Add your first one to get started.</p>
+  {% endif %}
+</section>
+
+<section class="features">
+  <a class="feature" href="{{ url_for('add_expense') }}">
+    <span class="chip">➕</span>
+    <h3>Add an expense</h3>
+    <p>Log what you just spent in a few seconds.</p>
+    <span class="go">Add expense →</span>
+  </a>
+  <a class="feature" href="{{ url_for('expenses') }}">
+    <span class="chip">🧾</span>
+    <h3>View all expenses</h3>
+    <p>Search, edit or delete your past entries.</p>
+    <span class="go">Open list →</span>
+  </a>
+  <a class="feature" href="{{ url_for('categories') }}">
+    <span class="chip">📊</span>
+    <h3>Categories</h3>
+    <p>See where your money goes, category by category.</p>
+    <span class="go">See breakdown →</span>
+  </a>
+</section>
 {% endblock %}

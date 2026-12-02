@@ -1,0 +1,70 @@
+{% extends "app_base.html" %}
+{% block title %}Categories – WalletWise{% endblock %}
+{% block heading %}Categories{% endblock %}
+{% block subheading %}See where your money goes, category by category{% endblock %}
+{% block top_extra %}
+<form method="get" class="month-form">
+  <label for="month">Month</label>
+  <input type="month" id="month" name="month" value="{{ month }}" onchange="this.form.submit()">
+</form>
+{% endblock %}
+
+{% block page %}
+<section class="stats three">
+  <article class="stat c1">
+    <p class="label">Total spent in {{ month_label }}</p>
+    <p class="value">₹{{ "{:,.2f}".format(grand) }}</p>
+    <p class="sub">across all categories</p>
+  </article>
+  <article class="stat c2">
+    <p class="label">Categories used</p>
+    <p class="value">{{ used }} <small>of {{ total_categories }}</small></p>
+    <p class="sub">with at least one expense</p>
+  </article>
+  <article class="stat c3">
+    <p class="label">Biggest category</p>
+    <p class="value">{{ top.icon ~ " " ~ top.name if top else "–" }}</p>
+    <p class="sub">{% if top %}{{ "%.0f"|format(top.share) }}% of your spending{% else %}Nothing spent yet{% endif %}</p>
+  </article>
+</section>
+
+<section class="row two">
+  <article class="panel">
+    <h2>By category</h2>
+    <div class="tiles">
+      {% for t in tiles %}
+      <div class="tile{{ ' empty' if not t.count }}" style="--c: {{ t.color }}">
+        <div class="tile-top">
+          <span class="chip">{{ t.icon }}</span>
+          <span class="tname">{{ t.name }}</span>
+          <span class="pct">{{ "%.0f"|format(t.share) }}%</span>
+        </div>
+        <p class="amount">₹{{ "{:,.2f}".format(t.total) }}</p>
+        <p class="count">{{ t.count }} expense{{ "" if t.count == 1 else "s" }}</p>
+        <div class="meter"><i style="width: {{ '%.1f'|format(t.share) }}%"></i></div>
+      </div>
+      {% endfor %}
+    </div>
+  </article>
+
+  <article class="panel">
+    <h2>Spending split</h2>
+    <div class="donut-col">
+      <div class="donut" style="background: conic-gradient({{ donut }})">
+        <div class="hole"><span>{{ month_label }}</span><strong>₹{{ "{:,.0f}".format(grand) }}</strong></div>
+      </div>
+      {% if grand %}
+      <ul class="legend">
+        {% for t in tiles if t.count %}
+        <li><i style="background: {{ t.color }}"></i><span>{{ t.name }}</span><b>{{ "%.0f"|format(t.share) }}%</b></li>
+        {% endfor %}
+      </ul>
+      <p class="insight">{{ top.name }} is your biggest category this month at ₹{{ "{:,.0f}".format(top.total) }}.</p>
+      {% else %}
+      <p class="none">No expenses in {{ month_label }}. Add one to see your split.</p>
+      <p><a class="cta" href="{{ url_for('add_expense') }}">Add an expense</a></p>
+      {% endif %}
+    </div>
+  </article>
+</section>
+{% endblock %}
