@@ -1,23 +1,31 @@
 {% extends "base.html" %}
-{% block title %}Login - Expense Tracker{% endblock %}
-{% block content %}
-<div class="modal-overlay" id="loginModal">
-    <div class="form-box">
-      <a href="/" class="close-btn">&times;</a>
-      <h2>Welcome Back</h2>
-      <form id="loginForm" method="POST" action="/login"> <!-- CHANGED -->
-        <div class="input-group">
-          <label>Email ID</label> <!-- CHANGED -->
-          <input type="email" name="email" placeholder="Enter your email" required> <!-- CHANGED -->
-        </div>
-        <div class="input-group">
-          <label>Password</label>
-          <input type="password" name="password" placeholder="Enter your password" required> <!-- CHANGED -->
-        </div>
-        <button type="submit" class="submit-btn">Login</button>
-        <p class="switch-text">Don't have an account? <a href="/register">Register</a></p> <!-- CHANGED -->
-      </form>
-    </div>
-  </div>
+{% block title %}Login – WalletWise{% endblock %}
+{% block body_class %}welcome{% endblock %}
+{% block body %}
+<div class="shell">
 
+  <aside class="panel">
+    <h1>Good to see you again</h1>
+    <div class="art">
+      <span class="coin">₹</span>
+      <span class="bar b1"></span><span class="bar b2"></span>
+      <span class="bar b3"></span><span class="bar b4"></span>
+    </div>
+  </aside>
+
+  <section class="card card-login">
+    <h2>Welcome back</h2>
+    <p class="lead">Log in to continue tracking your money.</p>
+
+    {% with messages = get_flashed_messages() %}{% for message in messages %}<p class="flash">{{ message }}</p>{% endfor %}{% endwith %}
+
+    <form class="form" id="loginForm" method="POST" action="/login">
+      <input type="email" name="email" placeholder="Email address" aria-label="Email address" required>
+      <input type="password" name="password" placeholder="Password" aria-label="Password" required>
+      <button type="submit" class="submit">LOG IN</button>
+      <p class="alt">Don't have an account? <a href="/register">Register</a></p>
+    </form>
+  </section>
+
+</div>
 {% endblock %}

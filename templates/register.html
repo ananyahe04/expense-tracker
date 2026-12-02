@@ -1,26 +1,36 @@
 {% extends "base.html" %}
-{% block title %}Register - Expense Tracker{% endblock %}
-{% block content %}
-    <form id="registerForm" method="POST" action="/register">
-  <div class="input-group">
-    <label>Username</label>
-    <input type="text" name="name" placeholder="Choose a username" required>
-  </div>
-  <div class="input-group">
-    <label>Email ID</label>
-    <input type="email" name="email" placeholder="Enter your email" required>
-  </div>
-  <div class="input-group">
-    <label>Create Password</label>
-    <input type="password" name="password" id="regPass" placeholder="Create a password" required>
-  </div>
-  <div class="input-group">
-    <label>Confirm Password</label>
-    <input type="password" name="confirm_password" id="confirmPass" placeholder="Confirm your password" required>
-  </div>
-  <button type="submit" class="submit-btn">Register</button>
-  <p class="switch-text">Already have an account? <a href="/login">Login</a></p>
-</a></p>
-</form>
+{% block title %}Register – WalletWise{% endblock %}
+{% block body_class %}welcome{% endblock %}
+{% block body %}
+<div class="shell">
 
+  <aside class="panel">
+    <h1>Let’s start tracking your money</h1>
+    <div class="art">
+      <span class="coin">₹</span>
+      <span class="bar b1"></span><span class="bar b2"></span>
+      <span class="bar b3"></span><span class="bar b4"></span>
+    </div>
+  </aside>
+
+  <section class="card">
+    <p class="intro">Please sign up to get started with WalletWise.</p>
+
+    {% with messages = get_flashed_messages() %}{% for message in messages %}<p class="flash">{{ message }}</p>{% endfor %}{% endwith %}
+
+    <form class="form" id="registerForm" method="POST" action="/register">
+      <input type="text" name="name" placeholder="Username" aria-label="Username" required>
+      <input type="email" name="email" placeholder="Email address" aria-label="Email address" required>
+      <div class="row">
+        <input type="password" name="password" id="regPass" placeholder="Password" aria-label="Password" required>
+        <input type="password" name="confirm_password" id="confirmPass" placeholder="Confirm password" aria-label="Confirm password" required>
+      </div>
+      <p class="hint">Use at least 6 characters.</p>
+      <label class="check"><input type="checkbox" required> I agree to the terms and conditions</label>
+      <button type="submit" class="submit">SIGN UP</button>
+      <p class="alt">Already registered? <a href="/login">Log in</a></p>
+    </form>
+  </section>
+
+</div>
 {% endblock %}

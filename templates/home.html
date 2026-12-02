@@ -1,17 +1,20 @@
 {% extends "base.html" %}
-{% block title %}Home - Expense Tracker{% endblock %}
+{% block title %}Home – WalletWise{% endblock %}
 {% block content %}
-<!-- HOME SECTION (Hype & Basic Floating Animation) -->
-  <section id="home" class="hero-section">
-    <div class="hero-content fade-in">
-      <span class="badge">✨ Smart Finance Management</span>
-      <h1>Master Your Money, <span>Track Every Rupee.</span></h1>
-      <p>Take full control of your daily spending, set smart budgets, and watch your savings grow effortlessly with WalletWise.</p>
-     
-    <div class="hero-buttons">
-  <a href="/register" class="btn-primary">Get Started</a>
-  <a href="/login" class="btn-outline">Login</a>
-</div>
-      
-    </div>
+<section class="hero">
+  <div>
+    <h1>Master your money, track every rupee.</h1>
+    <p class="lead">Take full control of your daily spending, set smart budgets, and watch your savings grow effortlessly with WalletWise.</p>
+    {% if session.get('user_id') %}
+      <a href="/dashboard" class="btn">Go to Dashboard</a>
+    {% else %}
+      <a href="/register" class="btn">Get Started</a>
+      <a href="/login" class="btn">Login</a>
+    {% endif %}
+  </div>
+  <div class="card">
+    <p class="label">Smart finance management</p>
+    <p class="big">₹</p>
+  </div>
+</section>
 {% endblock %}
